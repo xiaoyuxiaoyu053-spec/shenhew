@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>内容审核助手 | 智能语义检测+一键复制问卷</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e4eaf2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .audit-container {
+            max-width: 860px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .hero {
+            background: #0f2b3d;
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hero h1::before {
+            content: "🤖";
+            font-size: 1.8rem;
+        }
+
+        .hero p {
+            opacity: 0.8;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .content-panel {
+            padding: 1.8rem 2rem 2rem 2rem;
+        }
+
+        .input-area {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-label span {
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #2c3e50;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #cbd5e1;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            resize: vertical;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            background: #fefefe;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .ai-verdict {
+            background: #f8fafc;
+            border-radius: 1.2rem;
+            padding: 1rem 1.3rem;
+            margin: 1rem 0 1.3rem 0;
+            border-left: 5px solid #94a3b8;
+            transition: all 0.2s;
+        }
+
+        .verdict-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .ai-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .status-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .status-text {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .reason-box {
+            background: white;
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            color: #1e293b;
+            border: 1px solid #e2edf2;
+            margin-top: 8px;
+            word-break: break-word;
+        }
+
+        .extract-preview {
+            background: #f1f5f9;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            margin: 1rem 0 0.8rem 0;
+            font-size: 0.75rem;
+            font-family: monospace;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+
+        .copy-content-demo {
+            background: #ffffffcc;
+            padding: 6px 8px;
+            border-radius: 12px;
+            word-break: break-all;
+            color: #0f172a;
+        }
+
+        .btn-primary {
+            background: linear-gradient(98deg, #1e3b5a, #2b5a7a);
+            border: none;
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 18px -8px rgba(0, 32, 64, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(98deg, #143148, #1e4662);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .info-tip {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5b6e8c;
+            margin-top: 1rem;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293be6;
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1200;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            opacity: 0;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+            max-width: 85vw;
+            text-align: center;
+            white-space: pre-wrap;
+        }
+
+        .toast-show {
+            opacity: 1;
+        }
+
+        @media (max-width: 550px) {
+            .content-panel {
+                padding: 1.2rem;
+            }
+            .hero h1 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="audit-container">
+    <div class="hero">
+        <h1>内容审核·问卷转接</h1>
+        <p>智能语义检测（防无意义/纯数字） | 通过后自动提取账户/密码/设备码/乱码并复制</p>
+    </div>
+    <div class="content-panel">
+        <!-- 唯一输入框，无任何示例文字 -->
+        <div class="input-area">
+            <div class="input-label">
+                📋 粘贴完整内容 <span>支持格式</span>
+            </div>
+            <textarea id="fullContentInput" rows="10" placeholder="请粘贴待审核内容..."></textarea>
+        </div>
+
+        <!-- AI 判断区 -->
+        <div class="ai-verdict" id="aiVerdictBox">
+            <div class="verdict-header">
+                <div class="ai-badge">
+                    <span>🧠 判断 :</span>
+                    <span class="status-icon" id="verdictIcon">⚪</span>
+                    <span class="status-text" id="verdictText">等待审核</span>
+                </div>
+            </div>
+            <div class="reason-box" id="reasonDetail">
+                尚未进行审核，请粘贴内容后实时分析或点击按钮。
+            </div>
+        </div>
+
+        <!-- 提取主要内容预览 -->
+        <div class="extract-preview" id="extractPreviewArea">
+            <div class="preview-title">📌 提取主要内容预览（审核通过后复制以下格式）</div>
+            <div class="copy-content-demo" id="copyPreviewDemo">
+                账户: --<br>密码: --<br>设备码: --<br>乱码: --<br>审核通过✔️
+            </div>
+        </div>
+
+        <button class="btn-primary" id="auditAndCopyBtn">
+            ✨ 审核 & 复制主要内容 ✨
+        </button>
+        <div class="info-tip">
+            ✅ 审核通过：自动复制【账户/密码/设备码/乱码 + 审核通过✔️】并提示发送给问卷审核<br>
+            ❌ 审核不通过：告知原因（包括“毫无意义/纯数字”等），不会复制
+        </div>
+    </div>
+</div>
+
+<div id="globalToast" class="toast-msg">提示信息</div>
+
+<script>
+    // =============== 解析文本：提取问答 + 四个关键字段 ===============
+    function extractAllData(rawText) {
+        if (!rawText || rawText.trim() === "") {
+            return { success: false, error: "内容为空", answers: null, fields: null };
+        }
+        
+        // 提取两个问题的回答
+        let answer1 = "";
+        let answer2 = "";
+        const answer1Regex = /\(1\.问题的回答\)\s*[:：]?\s*(.+?)(?=\r?\n|$)/i;
+        const match1 = rawText.match(answer1Regex);
+        if (match1 && match1[1]) answer1 = match1[1].trim();
+        else {
+            const alt1 = /\(1\.问题的回答\)\s*([^\n\r]+)/i.exec(rawText);
+            if (alt1 && alt1[1]) answer1 = alt1[1].trim();
+        }
+        
+        const answer2Regex = /\(2\.问题的回答\)\s*[:：]?\s*(.+?)(?=\r?\n|$)/i;
+        const match2 = rawText.match(answer2Regex);
+        if (match2 && match2[1]) answer2 = match2[1].trim();
+        else {
+            const alt2 = /\(2\.问题的回答\)\s*([^\n\r]+)/i.exec(rawText);
+            if (alt2 && alt2[1]) answer2 = alt2[1].trim();
+        }
+        
+        const answers = { answer1, answer2 };
+        
+        // 提取账户、密码、设备码、乱码
+        let account = "";
+        let password = "";
+        let deviceCode = "";
+        let gibberish = "";
+        
+        const accRegex = /账户\s*[:：]\s*([^\n\r]+)/i;
+        const accMatch = rawText.match(accRegex);
+        if (accMatch && accMatch[1]) account = accMatch[1].trim();
+        
+        const pwdRegex = /密码\s*[:：]\s*([^\n\r]+)/i;
+        const pwdMatch = rawText.match(pwdRegex);
+        if (pwdMatch && pwdMatch[1]) password = pwdMatch[1].trim();
+        
+        let deviceMatch = rawText.match(/用户的设备码\s*[:：]\s*([^\n\r]+)/i);
+        if (!deviceMatch) deviceMatch = rawText.match(/设备码\s*[:：]\s*([^\n\r]+)/i);
+        if (!deviceMatch) deviceMatch = rawText.match(/手机序列号\s*[:：]\s*([^\n\r]+)/i);
+        if (deviceMatch && deviceMatch[1]) deviceCode = deviceMatch[1].trim();
+        
+        let gibMatch = rawText.match(/30多位数乱码\s*[:：]\s*([^\n\r]+)/i);
+        if (!gibMatch) gibMatch = rawText.match(/乱码\s*[:：]\s*([^\n\r]+)/i);
+        if (gibMatch && gibMatch[1]) gibberish = gibMatch[1].trim();
+        
+        const fields = { account, password, deviceCode, gibberish };
+        let missingFields = [];
+        if (!account) missingFields.push("账户");
+        if (!password) missingFields.push("密码");
+        if (!deviceCode) missingFields.push("设备码");
+        if (!gibberish) missingFields.push("乱码");
+        
+        if (missingFields.length > 0) {
+            return { 
+                success: false, 
+                error: `缺少关键字段: ${missingFields.join("、")}，请确保文本中包含账户、密码、设备码、乱码信息。`,
+                answers, 
+                fields 
+            };
+        }
+        
+        return { success: true, answers, fields, error: null };
+    }
+    
+    // =============== 增强AI审核：检测是否毫无意思或纯数字 ===============
+    // 判断文本是否“毫无意思” —— 纯数字、纯符号、单字重复、敷衍内容
+    function isMeaningless(text) {
+        if (!text) return true; // 空字符串视为无意义
+        const trimmed = text.trim();
+        if (trimmed.length === 0) return true;
+        
+        // 1. 全是数字（允许小数点、负号、逗号，但整体不能有字母/汉字）
+        const onlyDigitsPattern = /^[\d\s\.\,\-]+$/;
+        if (onlyDigitsPattern.test(trimmed)) {
+            return true; // 纯数字无意义
+        }
+        
+        // 2. 全是标点符号或特殊字符（没有任何汉字/字母/数字）
+        const hasChineseOrLetterOrNum = /[\u4e00-\u9fa5a-zA-Z0-9]/;
+        if (!hasChineseOrLetterOrNum.test(trimmed)) {
+            return true; // 纯符号无意义
+        }
+        
+        // 3. 内容过短且只有单字符重复（比如“啊啊”、“11”、“。。。”）
+        if (trimmed.length <= 3) {
+            const firstChar = trimmed[0];
+            const allSame = trimmed.split('').every(ch => ch === firstChar);
+            if (allSame) return true;
+            // 非常短的无意义词: “嗯”、“哦”、“1”等
+            if (trimmed.length === 1 && !hasChineseOrLetterOrNum.test(trimmed)) return true;
+        }
+        
+        // 4. 无效描述：只包含数字+少量重复无意义语气词，比如“11111啊” (但保留一些正常内容)
+        // 更严格：提取有效中文字词，如果有效词长度<2 且 整体无实际语义
+        const meaningfulChars = trimmed.match(/[\u4e00-\u9fa5a-zA-Z]/g);
+        if ((!meaningfulChars || meaningfulChars.length === 0) && trimmed.replace(/[\d\s]/g, '').length === 0) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    function auditAnswers(answers) {
+        const { answer1, answer2 } = answers;
+        
+        // 两个回答都为空
+        if ((!answer1 || answer1 === "") && (!answer2 || answer2 === "")) {
+            return { passed: false, reason: "❌ 未能提取到有效问答内容，请确保包含“(1.问题的回答)”和“(2.问题的回答)”。" };
+        }
+        
+        // 定义敏感词模式（暴力、色情等）
+        const sensitivePatterns = [
+            /凿人/i, /打人/i, /杀人/i, /砍人/i, /暴力/i, /攻击他人/i, /侮辱/i, /歧视/i,
+            /色情/i, /淫秽/i, /赌博/i, /毒品/i, /反动/i, /邪教/i, /欺诈/i, /恶意刷/i,
+            /政治敏感/i, /恐怖分子/i, /极端组织/i, /伤害他人/i, /自残/i
+        ];
+        
+        // 检查单个回答是否无效（毫无意思）
+        const checkAnswerValidity = (ans, qNum) => {
+            if (!ans || ans.trim() === "") {
+                return { valid: false, reason: `第${qNum}个问题的回答为空。` };
+            }
+            if (isMeaningless(ans)) {
+                if (/^\d+$/.test(ans.trim())) {
+                    return { valid: false, reason: `第${qNum}个问题的回答是纯数字（“${ans}”），内容无意义，不予通过。` };
+                } else {
+                    return { valid: false, reason: `第${qNum}个问题的回答“${ans.substring(0, 30)}”毫无实际含义，请提供有意义的描述。` };
+                }
+            }
+            // 额外检测：长度过短且缺乏有效语义（保险）
+            const meaningfulCount = (ans.match(/[\u4e00-\u9fa5a-zA-Z]/g) || []).length;
+            if (meaningfulCount < 2 && ans.length < 4) {
+                return { valid: false, reason: `第${qNum}个问题的回答太简短且缺乏有效信息（“${ans}”），请详细描述。` };
+            }
+            return { valid: true };
+        };
+        
+        // 检查两个回答的有效性
+        if (answer1) {
+            const chk1 = checkAnswerValidity(answer1, 1);
+            if (!chk1.valid) return { passed: false, reason: chk1.reason };
+        }
+        if (answer2) {
+            const chk2 = checkAnswerValidity(answer2, 2);
+            if (!chk2.valid) return { passed: false, reason: chk2.reason };
+        }
+        
+        // 检查敏感词
+        const answersToCheck = [answer1, answer2].filter(a => a && a.trim() !== "");
+        for (let ans of answersToCheck) {
+            for (let pattern of sensitivePatterns) {
+                if (pattern.test(ans)) {
+                    return { passed: false, reason: `⛔ 回答中包含敏感/不当内容: “${ans.substring(0, 50)}” 触发规则 (${pattern.source})。` };
+                }
+            }
+            // 额外针对“凿人”再次强调
+            if (/喜欢凿人/.test(ans) || /凿人/.test(ans)) {
+                return { passed: false, reason: "❌ 回答含有攻击性/暴力倾向词汇（“凿人”），不合规。" };
+            }
+        }
+        
+        return { passed: true, reason: "✅ 审核通过！问答内容均有意义且无敏感词，符合规范。" };
+    }
+    
+    // 生成待复制文本
+    function generateCopyText(fields) {
+        const { account, password, deviceCode, gibberish } = fields;
+        return `账户: ${account}\n密码: ${password}\n设备码: ${deviceCode}\n乱码: ${gibberish}\n审核通过✔️`;
+    }
+    
+    // 复制到剪贴板
+    async function copyToClipboard(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (err) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            return true;
+        }
+    }
+    
+    // =============== UI 绑定与交互 ===============
+    const fullInput = document.getElementById('fullContentInput');
+    const verdictIcon = document.getElementById('verdictIcon');
+    const verdictText = document.getElementById('verdictText');
+    const reasonDetail = document.getElementById('reasonDetail');
+    const copyPreviewDemo = document.getElementById('copyPreviewDemo');
+    const auditBtn = document.getElementById('auditAndCopyBtn');
+    const toastDiv = document.getElementById('globalToast');
+    const aiVerdictBox = document.getElementById('aiVerdictBox');
+    
+    let lastFields = null;
+    
+    function showToast(message, isError = false) {
+        toastDiv.innerText = message;
+        toastDiv.classList.add('toast-show');
+        setTimeout(() => {
+            toastDiv.classList.remove('toast-show');
+        }, 3200);
+    }
+    
+    // 实时更新UI（预览+AI状态）
+    function updateAuditAndPreview() {
+        const rawText = fullInput.value;
+        if (!rawText.trim()) {
+            verdictIcon.innerHTML = "⚪";
+            verdictText.innerText = "等待输入";
+            reasonDetail.innerHTML = "请在上方输入包含「问题回答、账户、密码、设备码、乱码」的完整内容。";
+            aiVerdictBox.style.borderLeftColor = "#94a3b8";
+            copyPreviewDemo.innerHTML = "账户: --<br>密码: --<br>设备码: --<br>乱码: --<br>审核通过✔️";
+            lastFields = null;
+            return;
+        }
+        
+        const extractResult = extractAllData(rawText);
+        if (!extractResult.success) {
+            verdictIcon.innerHTML = "❌";
+            verdictText.innerText = "提取失败";
+            reasonDetail.innerHTML = `⚠️ 解析错误: ${extractResult.error}`;
+            aiVerdictBox.style.borderLeftColor = "#ef4444";
+            copyPreviewDemo.innerHTML = `<span style="color:#b91c1c;">❌ 字段不全，无法预览复制内容</span><br>缺少关键信息`;
+            lastFields = null;
+            return;
+        }
+        
+        const { answers, fields } = extractResult;
+        lastFields = fields;
+        const audit = auditAnswers(answers);
+        
+        if (audit.passed) {
+            verdictIcon.innerHTML = "✔️";
+            verdictText.innerText = "审核通过";
+            reasonDetail.innerHTML = audit.reason;
+            aiVerdictBox.style.borderLeftColor = "#22c55e";
+            const copyText = generateCopyText(fields);
+            const previewHtml = copyText.replace(/\n/g, '<br>');
+            copyPreviewDemo.innerHTML = previewHtml;
+        } else {
+            verdictIcon.innerHTML = "❌";
+            verdictText.innerText = "审核不通过";
+            reasonDetail.innerHTML = audit.reason;
+            aiVerdictBox.style.borderLeftColor = "#ef4444";
+            copyPreviewDemo.innerHTML = `<span style="color:#b91c1c;">⛔ 审核未通过，无法复制主要内容</span><br>原因: ${audit.reason.substring(0, 100)}`;
+        }
+    }
+    
+    // 点击按钮：最终审核+复制
+    async function onAuditAndCopy() {
+        const rawText = fullInput.value;
+        if (!rawText.trim()) {
+            showToast("❌ 输入内容为空，请粘贴需要审核的完整文本。", true);
+            return;
+        }
+        
+        const extractResult = extractAllData(rawText);
+        if (!extractResult.success) {
+            showToast(`提取失败: ${extractResult.error}`, true);
+            updateAuditAndPreview();
+            return;
+        }
+        
+        const { answers, fields } = extractResult;
+        const audit = auditAnswers(answers);
+        
+        if (audit.passed) {
+            verdictIcon.innerHTML = "✔️";
+            verdictText.innerText = "审核通过";
+            reasonDetail.innerHTML = audit.reason;
+            aiVerdictBox.style.borderLeftColor = "#22c55e";
+            const copyText = generateCopyText(fields);
+            copyPreviewDemo.innerHTML = copyText.replace(/\n/g, '<br>');
+            
+            const copySuccess = await copyToClipboard(copyText);
+            if (copySuccess) {
+                showToast(`✅ 审核通过！已复制主要内容：\n${copyText}\n请发送给问卷审核。`, false);
+            } else {
+                showToast("⚠️ 复制失败，请手动复制或检查浏览器权限。", true);
+            }
+        } else {
+            verdictIcon.innerHTML = "❌";
+            verdictText.innerText = "审核不通过";
+            reasonDetail.innerHTML = audit.reason;
+            aiVerdictBox.style.borderLeftColor = "#ef4444";
+            copyPreviewDemo.innerHTML = `<span style="color:#b91c1c;">⛔ 审核未通过，无法复制主要内容</span><br>原因: ${audit.reason.substring(0, 100)}`;
+            showToast(`❌ 审核不通过，未复制内容。原因：${audit.reason}`, true);
+        }
+    }
+    
+    fullInput.addEventListener('input', updateAuditAndPreview);
+    auditBtn.addEventListener('click', onAuditAndCopy);
+    
+    // 初始化：无任何示例内容
+    window.addEventListener('DOMContentLoaded', () => {
+        fullInput.value = "";
+        updateAuditAndPreview();
+    });
+</script>
+</body>
+</html>
